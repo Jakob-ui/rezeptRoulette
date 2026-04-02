@@ -2,26 +2,39 @@ package com.example.mylistapp
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import kotlinx.coroutines.delay
+import kotlinx.serialization.Serializable
 import com.example.mylistapp.ui.screens.WelcomeScreen
-import com.example.mylistapp.ui.screens.InputScreen
+import com.example.mylistapp.ui.screens.MainScreen
 
+
+@Serializable object WelcomeRoute
+@Serializable data class MainRoute(val name: String)
 
 @Composable
 fun App() {
-    var currentScreen by remember { mutableStateOf(WelcomeScreen())
+    // 2. NavController erstellen
+    val navController = rememberNavController()
 
-    LaunchedEffect(Unit){
-        delay(5000)
-        currentScreen = InputScreen()
-
-    }
-        MaterialTheme {
-            when (currentScreen) {
-                Screen.Welcome -> WelcomeScreen()
-                Screen.Input -> InputScreen()
+    MaterialTheme {
+        // 3. NavHost definieren
+        NavHost(
+            navController = navController,
+            startDestination = WelcomeRoute
+        ) {
+            composable<WelcomeRoute> {WelcomeScreen(onFinished = { name ->
+                navController.navigate(MainRoute(name = name)) {
+                    popUpTo(WelcomeRoute) { inclusive = true }
+                }
+            })}
+            composable<MainRoute> { backStackEntry ->
+                val route: MainRoute = backStackEntry.toRoute()
+                MainScreen(userName = route.name)
             }
         }
-    })
-
+    }
 }
